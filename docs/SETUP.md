@@ -22,7 +22,7 @@ Simpan kedua token baru itu untuk langkah 4.
 
 ## 1. Upload kode ke GitHub
 
-Upload seluruh isi folder project ini ke repo `autowork` (branch `main`). Caranya ada di bagian **Push ke GitHub** di `README.md`.
+Upload seluruh isi folder project ini ke repo `rimuru-store` (branch `main`). Caranya ada di bagian **Push ke GitHub** di `README.md`.
 
 ## 2. Buat akun Cloudflare
 
@@ -40,7 +40,7 @@ Upload seluruh isi folder project ini ke repo `autowork` (branch `main`). Carany
 
 ## 4. Isi Secrets di GitHub
 
-Buka repo `autowork`, lalu **Settings → Secrets and variables → Actions → New repository secret**. Buat secret berikut:
+Buka repo `rimuru-store`, lalu **Settings → Secrets and variables → Actions → New repository secret**. Buat secret berikut:
 
 | Nama secret | Isi | Wajib |
 |---|---|---|
@@ -66,7 +66,7 @@ Buka repo, lalu **Settings → Pages**. Di **Build and deployment → Source**, 
 2. Tunggu sampai kedua job berwarna hijau (sekitar 1–2 menit).
 3. Di halaman ringkasan run, catat:
    - **API**: `https://autowork-api.<subdomain>.workers.dev`
-   - **Web**: `https://robysuhendar0-source.github.io/autowork/`
+   - **Web**: `https://robysuhendar0-source.github.io/rimuru-store/`
 
 Kalau ada yang merah, lihat bagian **Masalah umum** di bawah.
 

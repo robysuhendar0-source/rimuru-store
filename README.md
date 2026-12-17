@@ -43,12 +43,12 @@ docs/SETUP.md         panduan setup
 
 ## Push ke GitHub
 
-Kode ini dibuat di luar repo. Untuk mengunggahnya ke `robysuhendar0-source/autowork`, pilih salah satu cara:
+Kode ini dibuat di luar repo. Untuk mengunggahnya ke `robysuhendar0-source/rimuru-store`, pilih salah satu cara:
 
 **Dengan git (di komputer):**
 
 ```bash
-git remote add origin https://github.com/robysuhendar0-source/autowork.git
+git remote add origin https://github.com/robysuhendar0-source/rimuru-store.git
 git push -u origin main
 ```
 
