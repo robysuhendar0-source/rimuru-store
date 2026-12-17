@@ -39,10 +39,14 @@ jobs:
 
       - name: Cek secret Cloudflare
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Secret CLOUDFLARE_API_TOKEN dan CLOUDFLARE_ACCOUNT_ID wajib diisi (lihat docs/SETUP.md langkah 3)."
+          missing=""
+          [ -z "$CLOUDFLARE_API_TOKEN" ] && missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -z "$CLOUDFLARE_ACCOUNT_ID" ] && missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Secret kosong:$missing. Isi di Settings > Secrets and variables > Actions (lihat docs/SETUP.md langkah 3)."
             exit 1
           fi
+          echo "Panjang token: ${#CLOUDFLARE_API_TOKEN} karakter, account ID: ${#CLOUDFLARE_ACCOUNT_ID} karakter"
 
       - name: Install wrangler
         run: npm install --no-audit --no-fund
