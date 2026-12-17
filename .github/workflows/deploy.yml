@@ -1,0 +1,141 @@
+name: Deploy
+
+# Jalan otomatis setiap ada push ke branch main, atau manual dari tab Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  worker:
+    name: Backend (Cloudflare Worker + D1)
+    # Isi variable DEPLOY_WORKER=false di repo yang hanya menyajikan frontend
+    # (memakai Worker yang sudah ada lewat variable API_URL).
+    if: vars.DEPLOY_WORKER != 'false'
+    runs-on: ubuntu-latest
+    outputs:
+      api_url: ${{ steps.deploy.outputs.api_url }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cek secret Cloudflare
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Secret CLOUDFLARE_API_TOKEN dan CLOUDFLARE_ACCOUNT_ID wajib diisi (lihat docs/SETUP.md langkah 3)."
+            exit 1
+          fi
+
+      - name: Install wrangler
+        run: npm install --no-audit --no-fund
+
+      - name: Siapkan database D1
+        run: |
+          find_db() { npx wrangler d1 list --json | jq -r '.[] | select(.name=="autowork-db") | (.uuid // .id)' | head -n1; }
+          DB_ID=$(find_db)
+          if [ -z "$DB_ID" ]; then
+            echo "Database belum ada, membuat autowork-db..."
+            npx wrangler d1 create autowork-db --location apac --update-config=false
+            DB_ID=$(find_db)
+          fi
+          if [ -z "$DB_ID" ]; then echo "::error::Gagal membuat/menemukan database D1. Cek izin D1:Edit pada API token."; exit 1; fi
+          echo "Database: $DB_ID"
+          sed -i "s/00000000-0000-0000-0000-000000000000/$DB_ID/" wrangler.toml
+
+      - name: Migrasi skema database
+        run: npx wrangler d1 migrations apply DB --remote
+
+      - name: Deploy Worker
+        id: deploy
+        env:
+          ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          ORIGINS="${ORIGINS:-https://${OWNER,,}.github.io}"
+          npx wrangler deploy --var "ALLOWED_ORIGINS:$ORIGINS" 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' deploy.log | head -n1)
+          if [ -z "$URL" ]; then
+            echo "::error::Alamat workers.dev tidak ditemukan. Buka dash.cloudflare.com > Workers & Pages sekali untuk mendaftarkan subdomain workers.dev, lalu jalankan ulang."
+            exit 1
+          fi
+          echo "api_url=$URL" >> "$GITHUB_OUTPUT"
+          echo "### API: $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Simpan secret ke Worker
+        env:
+          SETUP_KEY: ${{ secrets.SETUP_KEY }}
+          TG_ADMIN_BOT_TOKEN: ${{ secrets.TG_ADMIN_BOT_TOKEN }}
+          TG_ADMIN_IDS: ${{ secrets.TG_ADMIN_IDS }}
+          TG_NOTIF_BOT_TOKEN: ${{ secrets.TG_NOTIF_BOT_TOKEN }}
+          TG_NOTIF_CHAT_ID: ${{ secrets.TG_NOTIF_CHAT_ID }}
+        run: |
+          # Hanya secret yang diisi yang dikirim; yang kosong dibiarkan.
+          jq -n 'env | {SETUP_KEY, TG_ADMIN_BOT_TOKEN, TG_ADMIN_IDS, TG_NOTIF_BOT_TOKEN, TG_NOTIF_CHAT_ID}
+                 | with_entries(select(.value != null and .value != ""))' > secrets.json
+          if [ "$(jq 'length' secrets.json)" -gt 0 ]; then
+            npx wrangler secret bulk secrets.json
+          else
+            echo "Tidak ada secret aplikasi yang diisi."
+          fi
+          rm -f secrets.json
+
+  pages:
+    name: Frontend (GitHub Pages)
+    needs: worker
+    if: ${{ !cancelled() && (needs.worker.result == 'success' || needs.worker.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tulis config.js
+        env:
+          API_URL: ${{ vars.API_URL || needs.worker.outputs.api_url }}
+        run: |
+          if [ -z "$API_URL" ]; then echo "::error::API_URL kosong. Isi variable API_URL di Settings > Variables."; exit 1; fi
+          printf "window.APP_CONFIG = { API_URL: '%s' };\n" "$API_URL" > frontend/config.js
+          cat frontend/config.js
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend
+
+      # Kadang GitHub belum mendaftarkan artifact tepat setelah upload,
+      # jadi kalau deploy pertama gagal, tunggu sebentar lalu coba sekali lagi.
+      - id: pages_try
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Tunggu sebelum mencoba ulang
+        if: steps.pages_try.outcome == 'failure'
+        run: sleep 30
+
+      - id: pages_retry
+        if: steps.pages_try.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      - id: pages
+        name: Alamat situs
+        run: echo "page_url=${{ steps.pages_try.outputs.page_url || steps.pages_retry.outputs.page_url }}" >> "$GITHUB_OUTPUT"

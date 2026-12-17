@@ -1,0 +1,25 @@
+name = "autowork-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "autowork-db"
+# Diisi otomatis oleh GitHub Actions saat deploy. Biarkan apa adanya.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Jalan tiap hari 17:05 UTC = 00:05 WIB.
+# Tanggal 1: kirim laporan omset bulan lalu ke Telegram. Tiap hari: hapus sesi kadaluarsa.
+[triggers]
+crons = ["5 17 * * *"]
+
+[vars]
+# Asal frontend yang boleh memanggil API, pisahkan dengan koma. "*" = semua.
+ALLOWED_ORIGINS = "*"
+# Lama sesi login (jam).
+SESSION_HOURS = "12"
+
+# Secret (diisi lewat GitHub Secrets, bukan di sini):
+#   TG_ADMIN_BOT_TOKEN, TG_ADMIN_IDS, TG_NOTIF_BOT_TOKEN, TG_NOTIF_CHAT_ID, SETUP_KEY

@@ -1,0 +1,6 @@
+# Salin jadi .dev.vars untuk pengembangan lokal. Jangan di-commit.
+SETUP_KEY="ganti-kode-setup"
+# TG_ADMIN_BOT_TOKEN=""
+# TG_ADMIN_IDS=""
+# TG_NOTIF_BOT_TOKEN=""
+# TG_NOTIF_CHAT_ID=""

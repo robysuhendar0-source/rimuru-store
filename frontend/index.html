@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <title>Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<!-- Ikon garis (lucide), dipakai lewat <svg class="i"><use href="#i-nama"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 4.73a2 2 0 0 0 2 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.59 17.41A2 2 0 0 0 2 18.83V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r="1"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<!-- ============ LOGIN / SETUP ============ -->
+<section id="loginScreen" class="login-screen" hidden>
+  <div class="card login-card">
+    <div class="logo"><svg class="i"><use href="#i-key"/></svg></div>
+    <h1 data-store-name>Store</h1>
+    <p class="muted small" id="loginSub">Panel Reseller</p>
+
+    <form id="loginForm">
+      <div class="field"><label for="lgUser">Username</label><input id="lgUser" autocomplete="username" required></div>
+      <div class="field"><label for="lgPass">Password</label><input id="lgPass" type="password" autocomplete="current-password" required></div>
+      <button class="btn primary block lg form-actions">Masuk</button>
+    </form>
+
+    <form id="setupForm" hidden>
+      <div class="notice small" style="margin-bottom:16px">Database masih kosong. Buat akun <b>admin pertama</b> dengan kode setup (secret <code>SETUP_KEY</code>).</div>
+      <div class="field"><label>Kode setup</label><input name="setupKey" type="password" required></div>
+      <div class="field"><label>Username admin</label><input name="username" required minlength="3"></div>
+      <div class="field"><label>Password admin</label><input name="password" type="password" required minlength="4"></div>
+      <button class="btn primary block lg form-actions">Buat admin</button>
+    </form>
+    <p id="apiWarn" class="small" style="color:var(--bad);margin:16px 0 0" hidden></p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="appScreen" hidden>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand" data-store-name>Store</div>
+        <div class="me"><span id="meName"></span><span id="meRole" class="badge"></span></div>
+      </div>
+      <div class="row">
+        <button class="btn sm ghost" id="btnChangePass" title="Ganti password"><svg class="i"><use href="#i-key"/></svg>Password</button>
+        <button class="btn sm ghost" id="btnLogout"><svg class="i"><use href="#i-logout"/></svg>Keluar</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" hidden>
+      <button class="tab active" data-tab="home"><svg class="i"><use href="#i-zap"/></svg>Generate</button>
+      <button class="tab" data-tab="dashboard"><svg class="i"><use href="#i-dashboard"/></svg>Dashboard</button>
+      <button class="tab" data-tab="stock"><svg class="i"><use href="#i-package"/></svg>Stok akun</button>
+      <button class="tab" data-tab="sales"><svg class="i"><use href="#i-receipt"/></svg>Penjualan</button>
+      <button class="tab" data-tab="users"><svg class="i"><use href="#i-users"/></svg>User</button>
+      <button class="tab" data-tab="packages"><svg class="i"><use href="#i-tag"/></svg>Paket</button>
+      <button class="tab" data-tab="monthly"><svg class="i"><use href="#i-calendar"/></svg>Omset bulanan</button>
+      <button class="tab" data-tab="settings"><svg class="i"><use href="#i-sliders"/></svg>Pengaturan</button>
+    </nav>
+
+    <!-- ===== HOME (semua user) ===== -->
+    <div class="view" data-view="home">
+      <div class="main-grid">
+        <aside>
+          <div class="card">
+            <div class="stat"><div class="k">Penjualan saya · total omset</div><div class="v big" id="stRevenue">Rp 0</div></div>
+            <div class="stat-split">
+              <div class="stat"><div class="k">Hari ini</div><div class="v" id="stToday">0</div><div class="s" id="stTodayRev">Rp 0</div></div>
+              <div class="stat"><div class="k">Total</div><div class="v" id="stTotal">0</div><div class="s">akun</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="quick">
+              <button class="btn" id="btnPricelist"><svg class="i"><use href="#i-list"/></svg>Pricelist</button>
+              <button class="btn" id="btnAnnouncement"><svg class="i"><use href="#i-megaphone"/></svg>Pengumuman</button>
+              <button class="btn" id="btnResellerNote"><svg class="i"><use href="#i-wallet"/></svg>Info harga reseller</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Generate akun</div>
+            <form id="genForm">
+              <div class="field">
+                <label for="genPkg">Paket</label><select id="genPkg"></select>
+                <div class="stock-line" id="genStock"></div>
+              </div>
+              <div class="field" id="proofField">
+                <label for="genProof">Bukti transfer <span id="proofReq" class="dim">(wajib)</span></label>
+                <input id="genProof" type="file" accept="image/*">
+              </div>
+              <button class="btn primary block lg form-actions" id="btnGen"><svg class="i"><use href="#i-zap"/></svg>Generate</button>
+            </form>
+          </div>
+
+        </aside>
+
+        <main class="card">
+          <div class="card-head">
+            <div class="card-title">Riwayat generate saya</div>
+            <div class="input-icon" style="width:240px"><svg class="i"><use href="#i-search"/></svg><input id="histSearch" placeholder="Cari email"></div>
+          </div>
+          <div class="list" id="histList"></div>
+          <div class="pager" id="histPager"></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD (admin) ===== -->
+    <div class="view" data-view="dashboard" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Statistik</div>
+          <div class="row">
+            <input type="date" id="dashFrom" style="width:auto">
+            <span class="dim">–</span>
+            <input type="date" id="dashTo" style="width:auto">
+            <button class="btn" id="dashApply">Terapkan</button>
+            <button class="btn ghost" id="dashReset">Semua</button>
+          </div>
+        </div>
+        <div class="stat-row" id="dashStats"></div>
+      </div>
+      <div class="grid wide-left" style="margin-top:16px">
+        <div class="card"><div class="card-title">Terjual per paket</div><div class="chart-box"><canvas id="dashChart"></canvas></div></div>
+        <div class="card"><div class="card-title">Stok per paket</div><div id="dashStock"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Performa user</div>
+        <div class="table-wrap"><table><thead><tr><th>User</th><th class="right">Terjual</th><th class="right">Omset</th><th>Terakhir</th><th></th></tr></thead><tbody id="dashUsers"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ===== STOK (admin) ===== -->
+    <div class="view" data-view="stock" hidden>
+      <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+        <div class="card">
+          <div class="card-title">Tambah stok massal</div>
+          <form id="addStockForm" class="grid" style="grid-template-columns:240px minmax(0,1fr) auto;align-items:start;gap:12px">
+            <select id="addStockPkg"></select>
+            <textarea id="addStockText" placeholder="email1@mail.com|password1&#10;email2@mail.com|password2" style="min-height:96px"></textarea>
+            <button class="btn primary">Tambah</button>
+          </form>
+          <p class="tiny dim" style="margin:8px 0 0">Satu akun per baris, format <code>email|password</code>. Akun yang sudah ada di stok otomatis dilewati.</p>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Stok ready</div>
+            <div class="row">
+              <select id="stockFilterPkg" style="width:auto"></select>
+              <div class="input-icon" style="width:200px"><svg class="i"><use href="#i-search"/></svg><input id="stockSearch" placeholder="Cari email"></div>
+              <button class="btn danger" id="stockDeleteSel" disabled>Hapus terpilih</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th style="width:44px"><input type="checkbox" id="stockAll"></th><th>Paket</th><th>Email</th><th>Password</th><th>Catatan</th><th>Masuk</th><th></th></tr></thead>
+            <tbody id="stockBody"></tbody>
+          </table></div>
+          <div class="pager" id="stockPager"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PENJUALAN (admin) ===== -->
+    <div class="view" data-view="sales" hidden>
+      <div class="card">
+        <div class="row toolbar">
+          <input type="date" id="salesFrom">
+          <input type="date" id="salesTo">
+          <select id="salesUser"></select>
+          <select id="salesPkg"></select>
+          <div class="input-icon" style="width:200px"><svg class="i"><use href="#i-search"/></svg><input id="salesQ" placeholder="Cari email"></div>
+          <button class="btn" id="salesApply">Filter</button>
+          <button class="btn ghost" id="salesReset">Reset</button>
+          <span class="grow"></span>
+          <button class="btn" id="salesExport"><svg class="i"><use href="#i-download"/></svg>CSV</button>
+        </div>
+        <div class="summary" id="salesSummary"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Waktu (WIB)</th><th>User</th><th>Paket</th><th>Email</th><th>Password</th><th class="right">Harga</th><th></th></tr></thead>
+          <tbody id="salesBody"></tbody>
+        </table></div>
+        <div class="pager" id="salesPager"></div>
+      </div>
+    </div>
+
+    <!-- ===== USER (admin) ===== -->
+    <div class="view" data-view="users" hidden>
+      <div class="card">
+        <div class="card-title">Tambah user</div>
+        <form id="addUserForm" class="row">
+          <input name="username" placeholder="Username" required minlength="3" style="max-width:200px">
+          <input name="password" placeholder="Password" required minlength="4" style="max-width:200px">
+          <select name="role" style="width:auto"><option value="user">Reseller</option><option value="admin">Admin</option></select>
+          <button class="btn primary">Tambah</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar user</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Username</th><th>Role</th><th>Status</th><th class="right">Terjual</th><th class="right">Omset</th><th></th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== PAKET (admin) ===== -->
+    <div class="view" data-view="packages" hidden>
+      <div class="card">
+        <div class="card-title">Tambah paket</div>
+        <form id="addPkgForm" class="row">
+          <input name="name" placeholder="Nama paket" required style="max-width:220px">
+          <input name="price" type="number" min="0" placeholder="Harga reseller" required style="max-width:172px">
+          <input name="price_admin" type="number" min="0" placeholder="Harga admin (kosong = 2x)" style="max-width:212px">
+          <button class="btn primary">Tambah</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-title">Daftar paket</div>
+        <p class="card-note">Harga dicatat saat akun terjual, jadi mengubah harga tidak mengubah laporan lama. Urutan kecil tampil lebih dulu.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Urutan</th><th>Nama</th><th>Harga reseller</th><th>Harga admin</th><th>Stok</th><th>Aktif</th><th></th></tr></thead>
+          <tbody id="pkgBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== OMSET BULANAN (admin) ===== -->
+    <div class="view" data-view="monthly" hidden>
+      <div class="card">
+        <div class="card-title">Omset per bulan</div>
+        <p class="card-note">Laporan bulan lalu otomatis dikirim ke Telegram tiap tanggal 1 pukul 00:05 WIB.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Bulan</th><th class="right">Terjual</th><th class="right">Admin</th><th class="right">Reseller</th><th class="right">Total</th><th>Laporan</th><th></th></tr></thead>
+          <tbody id="monthlyBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== PENGATURAN (admin) ===== -->
+    <div class="view" data-view="settings" hidden>
+      <div class="grid cols-2 split" style="align-items:start">
+        <div class="card">
+          <div class="card-title">Tampilan dan teks</div>
+          <form id="settingsForm">
+            <div class="field"><label>Nama toko</label><input name="store_name" maxlength="60"></div>
+            <div class="field"><label>Pengumuman (muncul setelah login, kosongkan untuk mematikan)</label><textarea name="announcement"></textarea></div>
+            <div class="field"><label>Pricelist (bisa disalin reseller)</label><textarea name="pricelist" style="min-height:180px"></textarea></div>
+            <div class="field"><label>Info harga reseller</label><textarea name="reseller_note" style="min-height:72px"></textarea></div>
+            <button class="btn primary form-actions">Simpan</button>
+          </form>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title">Bot Telegram</div>
+            <div id="tgStatus" class="small muted" style="line-height:24px">Memuat…</div>
+            <button class="btn" id="btnTgSetup" style="margin-top:16px">Pasang atau perbarui webhook bot</button>
+            <p class="tiny dim" style="margin:8px 0 0">Tekan sekali setelah deploy pertama atau setelah ganti token bot.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Impor data Google Sheet lama</div>
+            <p class="card-note">Di Google Sheet: buka tiap sheet → <b>File → Download → CSV</b>, lalu upload di sini. Baris judul (header) otomatis dilewati. Data yang sudah ada tidak akan dobel.</p>
+            <form id="importForm">
+              <div class="field"><label>Jenis sheet</label>
+                <select name="type">
+                  <option value="users">Users (username, hash password)</option>
+                  <option value="accounts">Accounts (paket, email, password, status)</option>
+                  <option value="sold">Archive_Sold (paket, email, password, status, user, timestamp)</option>
+                  <option value="monthly">Omset Perbulan (bulan, total, jumlah)</option>
+                </select>
+              </div>
+              <div class="field"><label>Username admin lama (penjualannya dihitung harga admin)</label><input name="adminName" value="rimuru"></div>
+              <div class="field"><label>File CSV</label><input name="file" type="file" accept=".csv,text/csv" required></div>
+              <button class="btn primary form-actions">Impor</button>
+            </form>
+            <div id="importLog" class="tiny mono muted prewrap" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODAL & TOAST ============ -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" id="modalCard"></div>
+</div>
+<div id="toasts"></div>
+
+</body>
+</html>
