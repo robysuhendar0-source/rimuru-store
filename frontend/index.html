@@ -78,13 +78,14 @@
 
     <nav class="tabs" id="tabs" hidden>
       <button class="tab active" data-tab="home"><svg class="i"><use href="#i-zap"/></svg>Generate</button>
-      <button class="tab" data-tab="dashboard"><svg class="i"><use href="#i-dashboard"/></svg>Dashboard</button>
-      <button class="tab" data-tab="stock"><svg class="i"><use href="#i-package"/></svg>Stok akun</button>
-      <button class="tab" data-tab="sales"><svg class="i"><use href="#i-receipt"/></svg>Penjualan</button>
-      <button class="tab" data-tab="users"><svg class="i"><use href="#i-users"/></svg>User</button>
-      <button class="tab" data-tab="packages"><svg class="i"><use href="#i-tag"/></svg>Paket</button>
-      <button class="tab" data-tab="monthly"><svg class="i"><use href="#i-calendar"/></svg>Omset bulanan</button>
-      <button class="tab" data-tab="settings"><svg class="i"><use href="#i-sliders"/></svg>Pengaturan</button>
+      <button class="tab" data-tab="inject"><svg class="i"><use href="#i-wallet"/></svg>Inject Currency</button>
+      <button class="tab" data-tab="dashboard" data-admin><svg class="i"><use href="#i-dashboard"/></svg>Dashboard</button>
+      <button class="tab" data-tab="stock" data-admin><svg class="i"><use href="#i-package"/></svg>Stok akun</button>
+      <button class="tab" data-tab="sales" data-admin><svg class="i"><use href="#i-receipt"/></svg>Penjualan</button>
+      <button class="tab" data-tab="users" data-admin><svg class="i"><use href="#i-users"/></svg>User</button>
+      <button class="tab" data-tab="packages" data-admin><svg class="i"><use href="#i-tag"/></svg>Paket</button>
+      <button class="tab" data-tab="monthly" data-admin><svg class="i"><use href="#i-calendar"/></svg>Omset bulanan</button>
+      <button class="tab" data-tab="settings" data-admin><svg class="i"><use href="#i-sliders"/></svg>Pengaturan</button>
     </nav>
 
     <!-- ===== HOME (semua user) ===== -->
@@ -130,6 +131,37 @@
           </div>
           <div class="list" id="histList"></div>
           <div class="pager" id="histPager"></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ===== INJECT CURRENCY (semua user) ===== -->
+    <div class="view" data-view="inject" hidden>
+      <div class="main-grid">
+        <aside>
+          <div class="card">
+            <div class="card-title">Inject Currency</div>
+            <div class="notice small" style="margin-bottom:16px">Harga per inject: <b id="injectPrice">-</b></div>
+            <form id="injectForm">
+              <div class="field"><label for="injectEmail">Email akun target</label><input id="injectEmail" type="email" required autocomplete="off"></div>
+              <div class="field"><label for="injectPass">Password akun target</label><input id="injectPass" type="password" required autocomplete="off"></div>
+              <div class="field"><label for="injectSilver">Silver <span class="dim">(opsional)</span></label><input id="injectSilver" type="number" min="0" step="1" placeholder="Contoh: 999999"></div>
+              <div class="field"><label for="injectGold">Gold <span class="dim">(opsional)</span></label><input id="injectGold" type="number" min="0" step="1" placeholder="Contoh: 999999"></div>
+              <div class="field"><label for="injectExp">EXP <span class="dim">(opsional)</span></label><input id="injectExp" type="number" min="0" step="1" placeholder="Contoh: 999999"></div>
+              <div class="field">
+                <label for="injectProof">Bukti transfer <span id="injectProofReq" class="dim">(wajib)</span></label>
+                <input id="injectProof" type="file" accept="image/*">
+              </div>
+              <button class="btn primary block lg form-actions" id="btnInject"><svg class="i"><use href="#i-wallet"/></svg>Inject sekarang</button>
+            </form>
+          </div>
+        </aside>
+        <main class="card">
+          <div class="card-head">
+            <div class="card-title">Riwayat inject currency saya</div>
+          </div>
+          <div class="list" id="injectHistory"></div>
+          <div class="pager" id="injectPager"></div>
         </main>
       </div>
     </div>

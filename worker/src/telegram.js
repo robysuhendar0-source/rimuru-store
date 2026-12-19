@@ -44,6 +44,22 @@ export async function webhookSecret(env) {
 
 function saleCaption(sale) {
   const who = sale.role === 'admin' ? 'Admin' : 'Reseller';
+  if (sale.source === 'inject') {
+    const amounts = [
+      sale.inject_silver !== null && sale.inject_silver !== undefined ? `Silver: <code>${sale.inject_silver}</code>` : '',
+      sale.inject_gold !== null && sale.inject_gold !== undefined ? `Gold: <code>${sale.inject_gold}</code>` : '',
+      sale.inject_exp !== null && sale.inject_exp !== undefined ? `EXP: <code>${sale.inject_exp}</code>` : '',
+    ].filter(Boolean).join(' • ');
+    return [
+      '💎 <b>INJECT CURRENCY BERHASIL</b>',
+      '',
+      `👤 ${who}: <code>${h(sale.buyer)}</code>`,
+      `💰 Harga: <code>${rupiah(sale.price)}</code>`,
+      `🕒 Waktu: <code>${fmtWib(sale.sold_at)} WIB</code>`,
+      `🎯 Target: <code>${h(sale.email)}|${h(sale.password)}</code>`,
+      `✨ Hasil: ${amounts || '-'}`,
+    ].join('\n');
+  }
   return [
     '🚀 <b>TRANSAKSI BERHASIL</b>',
     '',

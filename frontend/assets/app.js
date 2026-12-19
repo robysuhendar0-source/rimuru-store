@@ -16,7 +16,7 @@
   // Harga lama dari Google Apps Script, dipakai saat impor riwayat yang paketnya sudah tidak ada.
   const LEGACY_PRICES = {
     'Paket 20k': 10000, 'Paket Hemat': 12500, 'Paket 1': 20000, 'Paket 2': 30000, 'Paket 3': 75000, 'Paket 4': 75000, 'Paket 5': 125000,
-    'Live Inject': 10000, 'Inject NOS Single': 5000, 'Inject NOS All': 35000, 'Unlock Map Mountain': 10000, 'Unlock Map All': 15000,
+    'Live Inject': 10000, 'Inject Currency': 10000, 'Inject NOS Single': 5000, 'Inject NOS All': 35000, 'Unlock Map Mountain': 10000, 'Unlock Map All': 15000,
     'Transfer Car': 10000, 'Unlock Printilan Profil': 40000, 'Unlock Printilan Plat': 40000, 'Unlock Printilan Livery': 40000,
     'Unlock Printilan All': 75000, 'Unlock Printilan': 40000, 'Inject Streetpass Only': 25000, 'Inject Streetpass Full': 35000,
   };
@@ -235,8 +235,11 @@
     const isAdmin = data.user.role === 'admin';
     $('#meRole').textContent = isAdmin ? 'Admin' : 'Reseller';
     $('#meRole').className = 'badge' + (isAdmin ? ' admin' : '');
-    $('#tabs').hidden = !isAdmin;
+    $('#tabs').hidden = false;
+    $$('.tab[data-admin]').forEach((t) => (t.hidden = !isAdmin));
     $('#proofReq').textContent = isAdmin ? '(opsional untuk admin)' : '(wajib)';
+    $('#injectProofReq').textContent = isAdmin ? '(opsional untuk admin)' : '(wajib)';
+    $('#injectPrice').textContent = rp(data.injectPrice);
     renderMyStats(data.stats);
     renderGenPackages();
     switchTab('home', { load: false }); // data home sudah dimuat lewat bootstrap
@@ -262,6 +265,7 @@
   // ---------- tabs ----------
   const loaders = {
     home: () => refreshHome(),
+    inject: () => loadInjectTab(),
     dashboard: () => loadDashboard(),
     stock: () => loadStockTab(),
     sales: () => loadSalesTab(),
@@ -311,6 +315,7 @@
     const data = await api('/api/bootstrap');
     state.packages = data.packages;
     state.settings = data.settings;
+    $('#injectPrice').textContent = rp(data.injectPrice);
     renderMyStats(data.stats);
     renderGenPackages();
   }
@@ -364,6 +369,71 @@
       $('#resCopy2', card).onclick = (ev) => copy(`${sale.email}\n${sale.password}`, ev.currentTarget);
       refreshHome().catch(() => {});
       loadHistory(1).catch(() => {});
+      state.loaded = {};
+    });
+  });
+
+  // ======================= INJECT CURRENCY =======================
+  let injectPage = 1;
+  async function loadInjectTab() {
+    $('#injectProofReq').textContent = state.user.role === 'admin' ? '(opsional untuk admin)' : '(wajib)';
+    await loadInjectHistory(injectPage);
+  }
+
+  async function loadInjectHistory(page = injectPage) {
+    injectPage = page;
+    const r = await api(`/api/history?source=inject&page=${page}&limit=20`);
+    const amounts = (h) => [
+      h.inject_silver != null ? `Silver ${Number(h.inject_silver).toLocaleString('id-ID')}` : '',
+      h.inject_gold != null ? `Gold ${Number(h.inject_gold).toLocaleString('id-ID')}` : '',
+      h.inject_exp != null ? `EXP ${Number(h.inject_exp).toLocaleString('id-ID')}` : '',
+    ].filter(Boolean).join(' · ');
+    $('#injectHistory').innerHTML = r.items.length
+      ? r.items.map((h) => {
+        const acc = `${h.email}|${h.password}`;
+        return `<div class="item">
+          <span class="pkg">${esc(h.package_name)} · ${rp(h.price)}</span>
+          <span class="acc">${esc(h.email)}${amounts(h) ? ` <span class="dim">· ${esc(amounts(h))}</span>` : ''}</span>
+          <span class="when">${fmt(h.sold_at)}</span>
+          <button class="btn sm" data-copy="${esc(acc)}">${icon('copy')}Salin</button>
+        </div>`;
+      }).join('')
+      : '<div class="empty">Belum ada riwayat inject.</div>';
+    $$('[data-copy]', $('#injectHistory')).forEach((b) => (b.onclick = () => copy(b.dataset.copy, b)));
+    pager($('#injectPager'), r.page, r.limit, r.total, loadInjectHistory);
+  }
+
+  $('#injectForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    run($('#btnInject'), async () => {
+      const body = {
+        email: $('#injectEmail').value.trim(),
+        password: $('#injectPass').value,
+        silver: $('#injectSilver').value,
+        gold: $('#injectGold').value,
+        exp: $('#injectExp').value,
+      };
+      if (body.silver === '' && body.gold === '' && body.exp === '') throw new Error('Isi minimal salah satu: Silver, Gold, atau EXP');
+      const file = $('#injectProof').files[0];
+      if (!file && state.user.role !== 'admin') throw new Error('Upload bukti transfer dulu!');
+      if (file) body.proof = await compressImage(file);
+      const { sale } = await api('/api/inject', { method: 'POST', body });
+      $('#injectForm').reset();
+      const lines = [
+        sale.inject_silver != null ? ['Silver', Number(sale.inject_silver).toLocaleString('id-ID')] : null,
+        sale.inject_gold != null ? ['Gold', Number(sale.inject_gold).toLocaleString('id-ID')] : null,
+        sale.inject_exp != null ? ['EXP', Number(sale.inject_exp).toLocaleString('id-ID')] : null,
+      ].filter(Boolean);
+      openModal(`<h2>Inject currency berhasil</h2>
+        <div class="result-acc">
+          <div class="meta">${esc(sale.package_name)} · ${rp(sale.price)} · ${esc(sale.time)} WIB</div>
+          <div class="line"><span>Target</span><code>${esc(sale.email)}</code></div>
+          ${lines.map(([k, v]) => `<div class="line"><span>${k}</span><code>${esc(v)}</code></div>`).join('')}
+        </div>
+        <div class="modal-actions"><button class="btn primary" data-close>Tutup</button></div>`);
+      refreshHome().catch(() => {});
+      loadHistory(1).catch(() => {});
+      loadInjectHistory(1).catch(() => {});
       state.loaded = {};
     });
   });
@@ -555,7 +625,7 @@
     uSel.value = keepU;
     const pSel = $('#salesPkg');
     const keepP = pSel.value;
-    pSel.innerHTML = pkgOptions(pkgs, { all: true, byName: true }).replace(/ \(\d+\)/g, '');
+    pSel.innerHTML = pkgOptions(pkgs, { all: true, byName: true }).replace(/ \(\d+\)/g, '') + '<option value="Inject Currency">Inject Currency</option>';
     pSel.value = keepP;
     await loadSales(salesPage);
   }
@@ -568,12 +638,12 @@
       ? r.items.map((x) => `<tr>
           <td class="nowrap">${fmt(x.sold_at)}</td>
           <td>${esc(x.buyer)} ${x.role === 'admin' ? '<span class="badge admin">admin</span>' : ''}${x.source !== 'web' ? ` <span class="tiny dim">${esc(x.source)}</span>` : ''}</td>
-          <td class="nowrap">${esc(x.package_name)}</td>
+          <td class="nowrap">${esc(x.package_name)}${x.source === 'inject' ? `<div class="tiny dim">${[x.inject_silver != null ? 'Silver ' + Number(x.inject_silver).toLocaleString('id-ID') : '', x.inject_gold != null ? 'Gold ' + Number(x.inject_gold).toLocaleString('id-ID') : '', x.inject_exp != null ? 'EXP ' + Number(x.inject_exp).toLocaleString('id-ID') : ''].filter(Boolean).join(' · ')}</div>` : ''}</td>
           <td class="mono">${esc(x.email)}</td><td class="mono">${esc(x.password)}</td>
           <td class="right nowrap">${rp(x.price)}</td>
           <td class="right nowrap">
             <button class="btn sm" data-copy="${esc(x.email + '|' + x.password)}">Salin</button>
-            <button class="btn sm" data-restore="${x.id}" title="Batalkan penjualan & kembalikan akun ke stok">${icon('undo')}Stok</button>
+            ${x.source === 'inject' ? '' : `<button class="btn sm" data-restore="${x.id}" title="Batalkan penjualan & kembalikan akun ke stok">${icon('undo')}Stok</button>`}
             <button class="btn sm danger" data-del="${x.id}">Hapus</button>
           </td></tr>`).join('')
       : '<tr><td colspan="7" class="empty">Tidak ada transaksi.</td></tr>';

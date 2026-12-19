@@ -73,6 +73,7 @@ route('GET', '/api/bootstrap', async ({ env, user }) => {
     user,
     settings,
     stats,
+    injectPrice: S.injectPrice(user.role),
     packages: packages.map((p) => ({
       id: p.id, name: p.name, stock: p.stock,
       price: user.role === 'admin' ? S.adminPrice(p) : p.price,
@@ -93,8 +94,21 @@ route('POST', '/api/generate', async ({ env, ctx, user, body }) => {
   return { sale: { ...sale, time: fmtWib(sale.sold_at) } };
 }, 'user');
 
+route('POST', '/api/inject', async ({ env, ctx, user, body }) => {
+  let proof = null;
+  if (user.role !== 'admin') {
+    if (!body.proof) throw bad('Bukti transfer wajib diupload!');
+    proof = parseDataUrl(body.proof);
+  } else if (body.proof) {
+    proof = parseDataUrl(body.proof);
+  }
+  const sale = await S.injectCurrency(env, user, body, 'web');
+  ctx.waitUntil(notifySale(env, sale, proof).catch((e) => console.error('notify', e)));
+  return { sale: { ...sale, time: fmtWib(sale.sold_at) } };
+}, 'user');
+
 route('GET', '/api/history', async ({ env, user, q }) => {
-  return S.listSales(env, { user: user.username, page: q.get('page'), limit: q.get('limit') || 30, q: q.get('q') });
+  return S.listSales(env, { user: user.username, source: q.get('source'), page: q.get('page'), limit: q.get('limit') || 30, q: q.get('q') });
 }, 'user');
 
 route('POST', '/api/change-password', async ({ env, user, body }) => {
@@ -107,7 +121,7 @@ route('POST', '/api/change-password', async ({ env, user, body }) => {
 
 // ---------- Admin ----------
 const salesOpts = (q) => ({
-  from: q.get('from'), to: q.get('to'), user: q.get('user'), pkg: q.get('package'), q: q.get('q'),
+  from: q.get('from'), to: q.get('to'), user: q.get('user'), pkg: q.get('package'), q: q.get('q'), source: q.get('source'),
   page: q.get('page'), limit: q.get('limit'),
 });
 

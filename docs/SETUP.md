@@ -112,6 +112,7 @@ Setelah semuanya dicek:
 **Web, untuk admin:**
 
 - **Generate**: generate akun tanpa bukti transfer, dengan harga admin.
+- **Inject Currency**: inject silver/gold/EXP ke akun target dengan harga admin Rp 20.000 (reseller Rp 10.000, wajib bukti transfer). Transaksi inject ikut tercatat di riwayat, omset, dan laporan bulanan.
 - **Dashboard**: omset, filter tanggal, grafik per paket, sisa stok, performa user (klik **Detail**).
 - **Stok Akun**: tambah massal `email|password`, cari, edit, hapus.
 - **Penjualan**: riwayat lengkap dengan filter dan export CSV. **↩︎ Stok** membatalkan penjualan dan mengembalikan akun ke stok.

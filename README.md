@@ -17,6 +17,7 @@ Pengganti sistem lama berbasis Google Sheet + Google Apps Script. Semua data sek
 
 - Login dengan peran **admin** dan **reseller**. Password di-hash dengan PBKDF2, akun dikunci 5 menit setelah 5 kali gagal login, dan sesi berlaku 12 jam.
 - **Generate**: akun diambil dari stok paket secara urut dan atomik, jadi dua orang tidak pernah mendapat akun yang sama. Ada jeda 3 detik antar generate, dan reseller wajib upload bukti transfer (gambar dikompres di browser, lalu diteruskan ke Telegram).
+- **Inject Currency** (sebelumnya Live Inject): menu untuk admin dan reseller, isi email/password akun target lalu silver, gold, dan/atau EXP yang diinginkan. Sistem login ke akun CarX target, mengubah resource di profil cloud, lalu mencatat transaksi. Harga admin Rp 20.000 dan reseller Rp 10.000 per inject; reseller wajib upload bukti transfer.
 - Harga dicatat saat terjual. Admin memakai harga admin (default 2x harga reseller, bisa diatur per paket).
 - **Admin web**: dashboard dan grafik, kelola stok (tambah massal, edit, hapus, cari), riwayat penjualan (filter, export CSV, batalkan penjualan ke stok), kelola user, kelola paket dan harga, omset per bulan, pengaturan teks (pengumuman, pricelist), dan impor CSV dari Google Sheet lama.
 - **Bot Telegram admin**: menu tombol dan perintah untuk stok, statistik, user, paket, tambah stok (balas pesan), generate, dan cari akun.
@@ -34,6 +35,7 @@ worker/
   src/index.js        entry: routing, CORS, cron harian
   src/api.js          endpoint REST /api/*
   src/services.js     logika bisnis (dipakai web & bot)
+  src/inject.js       klien API CarX untuk inject currency
   src/telegram.js     bot admin, notifikasi, laporan bulanan
   src/importer.js     impor CSV dari Google Sheet
   src/auth.js         hash password, sesi

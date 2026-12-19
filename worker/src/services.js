@@ -1,7 +1,12 @@
 import { HttpError, bad, str, int, wibDateToMs, wibTodayStart, monthRange, periodLabel, wibParts, MONTHS_ID } from './util.js';
 import { hashPassword, validatePassword, validateUsername } from './auth.js';
+import { injectCurrencyToGame, parseAmount } from './inject.js';
 
 export const GENERATE_COOLDOWN_MS = 3000;
+export const INJECT_PACKAGE_NAME = 'Inject Currency';
+export const INJECT_PRICE_ADMIN = 20000;
+export const INJECT_PRICE_RESELLER = 10000;
+export const injectPrice = (role) => (role === 'admin' ? INJECT_PRICE_ADMIN : INJECT_PRICE_RESELLER);
 const WIB_SQL_OFFSET = 25200000; // 7 jam dalam ms, untuk strftime di SQL
 
 // ======================= PAKET =======================
@@ -224,7 +229,28 @@ export async function generateFor(env, user, packageId, source = 'web') {
   return sale;
 }
 
-function salesFilter({ from, to, user, pkg, q }) {
+/** Inject currency (silver/gold/EXP) ke akun target, lalu catat transaksinya. */
+export async function injectCurrency(env, user, body, source = 'web') {
+  const email = str(body.email, 200);
+  const password = str(body.password, 200);
+  if (!email || !password) throw bad('Email dan password akun target wajib diisi');
+  const silver = parseAmount(body.silver, 'Silver');
+  const gold = parseAmount(body.gold, 'Gold');
+  const exp = parseAmount(body.exp, 'EXP');
+  if (silver === null && gold === null && exp === null) throw bad('Isi minimal salah satu: Silver, Gold, atau EXP');
+
+  await injectCurrencyToGame(env, { email, password, silver, gold, exp });
+
+  const price = injectPrice(user.role);
+  const sale = await env.DB.prepare(
+    `INSERT INTO archive_sold
+       (package_name, email, password, buyer, role, price, sold_at, source, inject_silver, inject_gold, inject_exp)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+  ).bind(INJECT_PACKAGE_NAME, email, password, user.username, user.role, price, Date.now(), source, silver, gold, exp).first();
+  return sale;
+}
+
+function salesFilter({ from, to, user, pkg, q, source }) {
   const where = [];
   const args = [];
   const f = wibDateToMs(from);
@@ -234,6 +260,7 @@ function salesFilter({ from, to, user, pkg, q }) {
   if (user) { where.push('buyer = ? COLLATE NOCASE'); args.push(user); }
   if (pkg) { where.push('package_name = ? COLLATE NOCASE'); args.push(pkg); }
   if (q) { where.push('email LIKE ?'); args.push(`%${q}%`); }
+  if (source) { where.push('source = ?'); args.push(source); }
   return { w: where.length ? 'WHERE ' + where.join(' AND ') : '', args };
 }
 
@@ -258,6 +285,7 @@ export async function deleteSale(env, id) {
 export async function restoreSale(env, id) {
   const sale = await env.DB.prepare('SELECT * FROM archive_sold WHERE id = ?').bind(int(id)).first();
   if (!sale) throw new HttpError(404, 'Transaksi tidak ditemukan');
+  if (sale.source === 'inject') throw bad('Transaksi inject tidak punya akun stok untuk dikembalikan');
   const pkg = await findPackageByName(env, sale.package_name);
   if (!pkg) throw bad(`Paket "${sale.package_name}" sudah tidak ada. Buat paketnya dulu.`);
   await env.DB.batch([
